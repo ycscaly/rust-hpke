@@ -117,7 +117,7 @@ pub use generic_array;
 pub use rand_core;
 
 #[macro_use]
-mod util;
+pub mod util;
 
 pub mod aead;
 mod dhkex;
