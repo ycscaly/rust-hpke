@@ -93,6 +93,22 @@ pub fn extract_and_expand<Kdf: KdfTrait>(
     hkdf_ctx.labeled_expand(suite_id, b"shared_secret", info, out)
 }
 
+/// Derives a KEM shared secret from raw DH bytes and serialized public keys.
+///
+/// Implements RFC 9180 §4.1 by constructing `kem_context = enc || pk_r` and then calling
+/// [`extract_and_expand`].
+pub fn kem_derive_shared_secret<Kdf: KdfTrait>(
+    dh: &[u8],
+    suite_id: &[u8],
+    enc: &[u8],
+    pk_r: &[u8],
+    out: &mut [u8],
+) -> Result<(), hkdf::InvalidLength> {
+    // kem_context = enc || pk_r
+    let kem_context: alloc::vec::Vec<u8> = enc.iter().chain(pk_r.iter()).copied().collect();
+    extract_and_expand::<Kdf>(dh, suite_id, &kem_context, out)
+}
+
 // RFC 9180 §4
 // def LabeledExtract(salt, label, ikm):
 //   labeled_ikm = concat("HPKE-v1", suite_id, label, ikm)
