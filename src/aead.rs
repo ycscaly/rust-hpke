@@ -24,9 +24,10 @@ pub trait Aead {
     const AEAD_ID: u16;
 }
 
-// A nonce is a bytestring you only use for encryption once
-pub(crate) struct AeadNonce<A: Aead>(
-    pub(crate) GenericArray<u8, <A::AeadImpl as BaseAeadCore>::NonceSize>,
+/// A nonce is a bytestring you only use for encryption once.
+/// Implements `Default` and `Zeroize`, and zeroizes on drop.
+pub struct AeadNonce<A: Aead>(
+    pub GenericArray<u8, <A::AeadImpl as BaseAeadCore>::NonceSize>,
 );
 
 // We need this for ease of testing
@@ -51,8 +52,10 @@ impl<A: Aead> Drop for AeadNonce<A> {
     }
 }
 
-pub(crate) struct AeadKey<A: Aead>(
-    pub(crate) GenericArray<u8, <A::AeadImpl as aead::KeySizeUser>::KeySize>,
+/// A struct representing a generic key for an AEAD cipher.
+/// Implements `Default` and `Zeroize`, and zeroizes on drop.
+pub struct AeadKey<A: Aead>(
+    pub GenericArray<u8, <A::AeadImpl as aead::KeySizeUser>::KeySize>,
 );
 
 // We use this to get an empty buffer we can read key material into
